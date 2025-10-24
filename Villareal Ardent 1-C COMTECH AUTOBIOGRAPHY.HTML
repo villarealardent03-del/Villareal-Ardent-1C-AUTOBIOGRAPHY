@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Autobiography</title>
+  <style>
+    body { font-family: Georgia, 'Times New Roman', serif; max-width:760px; margin:28px auto; padding:20px; color:#111 }
+    header { text-align:center }
+    h1 { margin-bottom:6px }
+    .meta { color:#555; margin-bottom:20px }
+    .story { line-height:1.7; background:#fff; padding:18px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.05) }
+  .section h3 { display:flex; justify-content:space-between; align-items:center; margin:0 0 6px 0 }
+  .content { overflow:hidden; transition: max-height 260ms ease, opacity 220ms ease; max-height:1000px; opacity:1 }
+  .hidden { max-height:0 !important; opacity:0; padding-top:0; padding-bottom:0 }
+    .controls { margin-top:12px; display:flex; gap:8px }
+    button { padding:8px 12px; border-radius:6px; background:#2563eb; color:#fff; border:none; cursor:pointer }
+    button.secondary { background:#4b5563 }
+    [contenteditable] { outline: none; }
+    footer { margin-top:18px; text-align:center; color:#666 }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title"> Ardent Villareal — Autobiography</h1>
+    <div class="meta" id="meta">Born: 8-12-07 • Location: Borbon, Cebu • Education: IT STUDENT</div>
+  </header>
+
+  <article class="story" id="story" contenteditable="false">
+    <section class="section" data-key="intro">
+      <h3>Introduction <button class="revealBtn" data-target="intro">Reveal</button></h3>
+      <div class="hidden content" id="intro">
+        <p>Hello, my name is <strong>Ardent Villareal</strong>. I grew up in <em>Bongoyan</em> and have always been curious about how things work. My journey began with small experiments and projects that led me to discover a love for learning and creating.</p>
+      </div>
+    </section>
+
+    <section class="section" data-key="personal">
+      <h3>Personal life & hobbies <button class="revealBtn" data-target="personal">Reveal</button></h3>
+      <div class="hidden content" id="personal">
+        <p>Outside of work and study, I enjoy hobbies such as <em>Gym</em>, <em>Running</em>, and <em>Dicover new things</em>. These activities recharge me and often inspire ideas for new projects.</p>
+      </div>
+    </section>
+
+    <section class="section" data-key="education">
+      <h3>Education & growth <button class="revealBtn" data-target="education">Reveal</button></h3>
+      <div class="hidden content" id="education">
+        <p>I studied currrently at <em>Lapu-lapu City College</em>, where I developed a foundation in relevant subjects and skills. I value hands-on learning and try to apply theoretical knowledge through practical projects.</p>
+      </div>
+    </section>
+
+    <section class="section" data-key="goals">
+      <h3>Career goals & values <button class="revealBtn" data-target="goals">Reveal</button></h3>
+      <div class="hidden content" id="goals">
+        <p>Looking forward, I aim to continue developing my skills in <em> Programming</em> and to contribute to projects that make a positive impact. I value curiosity, persistence, and collaboration, and I try to bring those qualities into every endeavor.</p>
+      </div>
+    </section>
+
+
+  <div style="margin-top:8px">
+    <button id="revealAll">Reveal All</button>
+    <button id="hideAll" class="secondary">Hide All</button>
+  </div>
+
+  <div class="controls">
+    <button id="editBtn">Edit</button>
+    <button id="saveBtn" class="secondary">Save As HTML</button>
+    <button id="printBtn" class="secondary">Print</button>
+  </div>
+
+ 
+
+  <script>
+    const editBtn = document.getElementById('editBtn');
+    const story = document.getElementById('story');
+    const title = document.getElementById('title');
+    const meta = document.getElementById('meta');
+    const saveBtn = document.getElementById('saveBtn');
+    const printBtn = document.getElementById('printBtn');
+
+    let editing = false;
+    editBtn.addEventListener('click', () => {
+      editing = !editing;
+      story.contentEditable = editing;
+      title.contentEditable = editing;
+      meta.contentEditable = editing;
+      editBtn.textContent = editing ? 'Done' : 'Edit';
+      if (!editing) {
+        // small visual feedback
+        story.style.boxShadow = editing ? '0 0 0 3px rgba(59,130,246,0.12)' : '0 2px 6px rgba(0,0,0,0.05)';
+      } else {
+        story.style.boxShadow = '0 0 0 3px rgba(59,130,246,0.12)';
+      }
+    });
+
+    printBtn.addEventListener('click', () => window.print());
+
+    // Download current HTML: create a blob and a temporary link
+    saveBtn.addEventListener('click', () => {
+      const doc = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>My Autobiography</title>\n<style>body{font-family:Georgia,serif;max-width:760px;margin:28px auto;padding:20px;color:#111} .story{line-height:1.7}</style>\n</head>\n<body>\n${title.outerHTML}\n${meta.outerHTML}\n${story.outerHTML}\n</body>\n</html>`;
+      const blob = new Blob([doc], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'my-autobiography.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Reveal/hide interactions
+    function setVisible(id, visible) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (visible) {
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    document.querySelectorAll('.revealBtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-target');
+        const el = document.getElementById(target);
+        const isHidden = el.classList.contains('hidden');
+        setVisible(target, isHidden);
+        btn.textContent = isHidden ? 'Hide' : 'Reveal';
+      });
+    });
+
+    document.getElementById('revealAll').addEventListener('click', () => {
+      document.querySelectorAll('.content').forEach(c => c.classList.remove('hidden'));
+      document.querySelectorAll('.revealBtn').forEach(b => b.textContent = 'Hide');
+    });
+    document.getElementById('hideAll').addEventListener('click', () => {
+      document.querySelectorAll('.content').forEach(c => c.classList.add('hidden'));
+      document.querySelectorAll('.revealBtn').forEach(b => b.textContent = 'Reveal');
+    });
+  </script>
+</body>
+</html>
